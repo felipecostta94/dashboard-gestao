@@ -14,6 +14,8 @@ import { Analytics } from './pages/Analytics';
 import { Transactions } from './pages/Transactions';
 import { Notifications } from './pages/Notifications';
 import { Card } from './components/ui/Card';
+import { CustomerDetails } from './pages/CustomerDetails';
+
 
 // Componente para a Visão Geral (Dashboard)
 function DashboardHome() {
@@ -86,6 +88,7 @@ function DashboardRouter() {
         <Route path="/customers" element={<Customers />} />
         <Route path="/customers/new" element={<CustomerForm />} />
         <Route path="/customers/edit/:id" element={<CustomerForm />} />
+        <Route path="/customers/:email" element={<CustomerDetails />} />
         <Route path="/transactions" element={<Transactions />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/notifications" element={<Notifications />} />

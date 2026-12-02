@@ -1,19 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, MoreVertical, Trash2, Search } from 'lucide-react';
+import { Plus, MoreVertical, Trash2, Search, Eye, RotateCcw } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-
-interface Transaction {
-  id: string;
-  customerName: string;
-  customerEmail: string;
-  plan: string;
-  amount: number | string;
-  status: 'paid' | 'pending' | 'overdue' | string;
-  date: string;
-  dueDate: string;
-}
+import { useTransactions } from '../hooks/useTransactions';
 
 interface Customer {
   id: string;
@@ -28,87 +18,55 @@ interface Customer {
 
 export function Customers() {
   const navigate = useNavigate();
+  const { transactions, deleteCustomerTransactions, resetDemoData } = useTransactions();
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [customers, setCustomers] = useState<Customer[]>([]);
 
-  // Sincroniza e deriva os clientes convertendo corretamente os valores e status do localStorage
-  useEffect(() => {
-    const savedTransactions = localStorage.getItem('saas_transactions');
-    if (savedTransactions) {
-      try {
-        const parsed: Transaction[] = JSON.parse(savedTransactions);
-        
-        const clientMap: Record<string, { name: string; email: string; plan: string; totalSpent: number; status: 'active' | 'inactive' | 'trial'; date: string }> = {};
+  // Deriva os clientes diretamente do hook unificado
+  const clientMap: Record<
+    string,
+    { name: string; email: string; plan: string; totalSpent: number; status: 'active' | 'inactive' | 'trial'; date: string }
+  > = {};
 
-        parsed.forEach((tx) => {
-          const email = (tx.customerEmail || '').toLowerCase();
-          if (!email) return;
+  transactions.forEach((tx) => {
+    const email = (tx.customerEmail || '').toLowerCase();
+    if (!email) return;
 
-          // Converte o amount com segurança (seja string formatada ou número)
-          let rawAmount = tx.amount;
-          let numericAmount = 0;
-          if (typeof rawAmount === 'string') {
-            numericAmount = parseFloat(
-              rawAmount.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()
-            ) || 0;
-          } else {
-            numericAmount = Number(rawAmount) || 0;
-          }
+    const isPaid = tx.status === 'paid';
 
-          const statusStr = String(tx.status || '').toLowerCase();
-          const isPaid = statusStr === 'paid' || statusStr === 'pago';
-
-          if (!clientMap[email]) {
-            clientMap[email] = {
-              name: tx.customerName || 'Cliente sem nome',
-              email: tx.customerEmail,
-              plan: (tx.plan || 'Pro').split(' ')[0],
-              totalSpent: isPaid ? numericAmount : 0,
-              status: isPaid ? 'active' : (tx.plan || '').toLowerCase().includes('trial') ? 'trial' : 'inactive',
-              date: tx.date || '-',
-            };
-          } else {
-            if (isPaid) {
-              clientMap[email].totalSpent += numericAmount;
-              clientMap[email].status = 'active';
-            }
-            clientMap[email].plan = (tx.plan || 'Pro').split(' ')[0];
-          }
-        });
-
-        const derivedCustomers: Customer[] = Object.values(clientMap).map((c, index) => ({
-          id: `usr_dyn_${index + 1}`,
-          name: c.name,
-          email: c.email,
-          plan: c.plan.includes('Enterprise') ? 'Enterprise' : c.plan.includes('Starter') ? 'Starter' : 'Pro',
-          status: c.status,
-          spent: c.totalSpent.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-          joinedDate: c.date,
-          avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(c.name)}`,
-        }));
-
-        setCustomers(derivedCustomers);
-      } catch (err) {
-        console.error("Erro ao processar transações para clientes:", err);
-        setCustomers([]);
+    if (!clientMap[email]) {
+      clientMap[email] = {
+        name: tx.customerName || 'Cliente sem nome',
+        email: tx.customerEmail,
+        plan: (tx.plan || 'Pro').split(' ')[0],
+        totalSpent: isPaid ? tx.amount : 0,
+        status: isPaid ? 'active' : (tx.plan || '').toLowerCase().includes('trial') ? 'trial' : 'inactive',
+        date: tx.date || '-',
+      };
+    } else {
+      if (isPaid) {
+        clientMap[email].totalSpent += tx.amount;
+        clientMap[email].status = 'active';
       }
+      clientMap[email].plan = (tx.plan || 'Pro').split(' ')[0];
     }
-  }, []);
+  });
 
-  // Efeito global para fechar o menu ao clicar fora
+  const customers: Customer[] = Object.values(clientMap).map((c, index) => ({
+    id: `usr_dyn_${index + 1}`,
+    name: c.name,
+    email: c.email,
+    plan: c.plan.includes('Enterprise') ? 'Enterprise' : c.plan.includes('Starter') ? 'Starter' : 'Pro',
+    status: c.status,
+    spent: c.totalSpent.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+    joinedDate: c.date,
+    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(c.name)}`,
+  }));
+
   useEffect(() => {
-    const handleGlobalClick = () => {
-      setActiveMenuId(null);
-    };
-
-    if (activeMenuId) {
-      window.addEventListener('click', handleGlobalClick);
-    }
-
-    return () => {
-      window.removeEventListener('click', handleGlobalClick);
-    };
+    const handleGlobalClick = () => setActiveMenuId(null);
+    if (activeMenuId) window.addEventListener('click', handleGlobalClick);
+    return () => window.removeEventListener('click', handleGlobalClick);
   }, [activeMenuId]);
 
   const toggleMenu = (id: string, e: React.MouseEvent) => {
@@ -116,16 +74,14 @@ export function Customers() {
     setActiveMenuId((prev) => (prev === id ? null : id));
   };
 
-  const handleDeleteCustomer = (emailToRemove: string) => {
+  const handleOpenDetails = (email: string) => {
+    navigate(`/customers/${encodeURIComponent(email)}`);
+  };
+
+  const handleDeleteCustomer = (emailToRemove: string, e: React.MouseEvent) => {
+    e.stopPropagation();
     if (window.confirm('Tem certeza que deseja excluir este cliente e seu histórico associado?')) {
-      const savedTransactions = localStorage.getItem('saas_transactions');
-      if (savedTransactions) {
-        const parsed: Transaction[] = JSON.parse(savedTransactions);
-        const filtered = parsed.filter((tx) => tx.customerEmail.toLowerCase() !== emailToRemove.toLowerCase());
-        localStorage.setItem('saas_transactions', JSON.stringify(filtered));
-        
-        setCustomers((prev) => prev.filter((c) => c.email.toLowerCase() !== emailToRemove.toLowerCase()));
-      }
+      deleteCustomerTransactions(emailToRemove);
       setActiveMenuId(null);
     }
   };
@@ -149,18 +105,30 @@ export function Customers() {
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-white">Clientes & Assinantes</h1>
-          <p className="text-xs text-slate-400">Base sincronizada automaticamente com o histórico de transações</p>
+          <p className="text-xs text-slate-400">Clique em um cliente para visualizar o extrato completo e faturas</p>
         </div>
-        <Button 
-          variant="primary" 
-          onClick={() => navigate('/transactions')}
-          className="flex items-center gap-2 text-xs"
-        >
-          <Plus className="w-4 h-4" /> Gerenciar na Fatura
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (window.confirm('Restaurar os dados iniciais de demonstração?')) resetDemoData();
+            }}
+            className="flex items-center gap-1.5 text-xs border-slate-700 text-slate-300 hover:bg-slate-800"
+            title="Restaurar dados de demonstração"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Resetar Demo
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() => navigate('/transactions')}
+            className="flex items-center gap-2 text-xs"
+          >
+            <Plus className="w-4 h-4" /> Gerenciar na Fatura
+          </Button>
+        </div>
       </div>
 
       <Card className="overflow-hidden border-slate-800 bg-slate-900/40">
@@ -196,20 +164,24 @@ export function Customers() {
               {filteredCustomers.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-500">
-                    Nenhum cliente encontrado. Adicione transações na aba correspondente.
+                    Nenhum cliente encontrado. Clique em "Resetar Demo" ou adicione uma transação.
                   </td>
                 </tr>
               ) : (
                 filteredCustomers.map((customer) => (
-                  <tr key={customer.id} className="hover:bg-slate-900/40 transition-colors">
+                  <tr
+                    key={customer.id}
+                    onClick={() => handleOpenDetails(customer.email)}
+                    className="hover:bg-slate-900/60 transition-colors cursor-pointer"
+                  >
                     <td className="py-3.5 px-4 flex items-center gap-3">
-                      <img 
-                        src={customer.avatar} 
-                        alt={customer.name} 
-                        className="w-8 h-8 rounded-full object-cover border border-slate-700 bg-slate-800" 
+                      <img
+                        src={customer.avatar}
+                        alt={customer.name}
+                        className="w-8 h-8 rounded-full object-cover border border-slate-700 bg-slate-800"
                       />
                       <div>
-                        <div className="font-medium text-white">{customer.name}</div>
+                        <div className="font-medium text-white group-hover:text-indigo-400">{customer.name}</div>
                         <div className="text-slate-400 text-[11px]">{customer.email}</div>
                       </div>
                     </td>
@@ -226,12 +198,18 @@ export function Customers() {
                       </button>
 
                       {activeMenuId === customer.id && (
-                        <div 
+                        <div
                           onClick={(e) => e.stopPropagation()}
-                          className="absolute right-12 bottom-2 w-36 bg-[#111827] border border-slate-800 rounded-xl shadow-2xl py-1 z-50 text-left"
+                          className="absolute right-12 bottom-2 w-40 bg-[#111827] border border-slate-800 rounded-xl shadow-2xl py-1 z-50 text-left"
                         >
                           <button
-                            onClick={() => handleDeleteCustomer(customer.email)}
+                            onClick={() => handleOpenDetails(customer.email)}
+                            className="w-full px-3 py-2 text-xs text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-indigo-400" /> Ver Detalhes
+                          </button>
+                          <button
+                            onClick={(e) => handleDeleteCustomer(customer.email, e)}
                             className="w-full px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 flex items-center gap-2 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" /> Excluir
