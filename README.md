@@ -38,7 +38,7 @@ Este projeto faz parte da minha evolução prática no ecossistema moderno de fr
 ## 🌐 APIs e Persistência de Dados
 
 - **Web Storage API (`localStorage`):** Persistência das transações na chave `saas_transactions`, com suporte a reset para dados iniciais (`INITIAL_TRANSACTIONS`) e tratamento seguro de valores formatados em `BRL` (`R$`).
-- **DiceBear API:** Geração dinâmica de avatares de clientes por URL (`https://api.dicebear.com/7.x/avataaars/svg?seed=...`).
+- **DiceBear API:** Geração dinâmica de avatares de clientes por URL (`[https://api.dicebear.com/7.x/avataaars/svg?seed=](https://api.dicebear.com/7.x/avataaars/svg?seed=)...`).
 - **Preparação para Backend/REST:** Camada de dados organizada em hooks e contextos para facilitar a troca ou integração com endpoints HTTP e webhooks de pagamento.
 
 ---
@@ -57,6 +57,23 @@ Este projeto faz parte da minha evolução prática no ecossistema moderno de fr
 | **Web Storage API / DiceBear** | Persistência local (`localStorage`) e avatares dinâmicos |
 
 ---
+
+## 📁 Estrutura do Projeto
+
+```text
+src/
+├── components/
+│   ├── dashboard/   # MetricsGrid, RevenueChart e RecentTransactions
+│   ├── layout/      # AppLayout, Sidebar e Header
+│   └── ui/          # Componentes reutilizáveis (Card, Button, Badge, Input, etc.)
+├── context/         # AuthContext e ThemeContext
+├── hooks/           # Hook customizado useTransactions
+├── pages/           # Páginas das rotas (Dashboard, Customers, CustomerDetails, Transactions, Analytics, etc.)
+├── types/           # Tipagens TypeScript da aplicação
+├── utils/           # Funções utilitárias (ex.: cn)
+├── App.tsx          # Rotas principais e providers
+└── main.tsx         # Ponto de entrada da aplicação
+```
 
 ## 📦 Como Executar o Projeto Localmente
 
