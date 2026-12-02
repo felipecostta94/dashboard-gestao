@@ -1,4 +1,5 @@
-import { ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -33,10 +34,10 @@ export function AppLayout({ children }: AppLayoutProps) {
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#070a11] text-slate-100 font-sans antialiased">
       <Sidebar activeTab={activeTab} setActiveTab={handleTabChange} />
-      
+
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header onNavigate={(tab) => handleTabChange(tab)} />
-        
+
         <main className="flex-1 overflow-y-auto p-6">
           {children}
         </main>

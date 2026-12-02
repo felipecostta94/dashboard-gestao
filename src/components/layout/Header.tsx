@@ -1,15 +1,11 @@
 import { Search, Bell, Sparkles } from 'lucide-react';
 import { Badge } from '../ui/Badge';
-import { useAuth } from '../../context/AuthContext';
 
 interface HeaderProps {
   onNavigate?: (tab: string) => void;
-  unreadCount?: number;
 }
 
-export function Header({ onNavigate, unreadCount = 0 }: HeaderProps) {
-  const { user } = useAuth();
-
+export function Header({ onNavigate }: HeaderProps) {
   const handleNotificationClick = () => {
     if (onNavigate) {
       onNavigate('notifications');
@@ -47,7 +43,7 @@ export function Header({ onNavigate, unreadCount = 0 }: HeaderProps) {
           title="Ver notificações"
         >
           <Bell className="h-5 w-5" />
-            <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-indigo-600"></span>
+          <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-indigo-600"></span>
         </button>
       </div>
     </header>

@@ -125,9 +125,6 @@ export function Analytics() {
   const formatCurrency = (val: number) =>
     val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-  const formatNumber = (val: number) =>
-    val.toLocaleString('pt-BR');
-
   return (
     <div className="space-y-6 pb-10">
       {/* Cabeçalho */}
@@ -281,7 +278,7 @@ export function Analytics() {
                 </Pie>
                 <Tooltip
                   contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', borderRadius: '12px', fontSize: '12px' }}
-                  formatter={(value: number) => [`${value}%`, 'Participação']}
+                  formatter={(value: any) => [`${Number(value ?? 0)}%`, 'Participação']}
                 />
               </PieChart>
             </ResponsiveContainer>
