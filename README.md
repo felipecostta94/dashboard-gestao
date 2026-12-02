@@ -1,75 +1,52 @@
-# React + TypeScript + Vite
+# SaaS Core — Dashboard Financeiro & Gestão de Clientes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicação web front-end desenvolvida em **React**, **TypeScript** e **Tailwind CSS** para acompanhamento financeiro SaaS, gestão de assinaturas, controle de transações e visão 360° de clientes.
 
-Currently, two official plugins are available:
+## Funcionalidades
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Visão Geral (Dashboard):** KPIs financeiros, gráfico de receita e distribuição de planos em um layout responsivo em tema escuro.
+- **Gestão de Clientes (`/customers`):** Listagem de clientes, acesso rápido ao perfil detalhado, criação/edição e remoção de registros.
+- **Perfil 360° do Cliente (`/customers/:email`):**
+  - Cálculo dinâmico de **Total Pago (LTV)**, **Status da Assinatura** (`Ativo`, `Trial` ou `Inativo`) e **Próximo Vencimento**.
+  - Histórico individual de faturas com busca por mês, plano, ID ou vencimento e filtro por status (`paid`, `pending`, `overdue`).
+  - Modal de **Nova Cobrança** pré-preenchido com planos (`Enterprise`, `Pro`, `Starter`, `Trial 15 Dias`, `Cobrança Avulsa`), valores padrão e cálculo automático de vencimento.
+  - Alternância rápida de status das faturas com recálculo imediato dos indicadores.
+- **Transações & Faturas (`/transactions`):** Consolidação de valores recebidos, pendentes e em atraso, busca, filtro por status e registro de novas transações.
+- **Autenticação e Navegação:** Rotas protegidas por contexto de autenticação (`AuthContext`), suporte a tema (`ThemeContext`) e layout estruturado (`AppLayout`).
 
-## React Compiler
+## O Que Foi Usado de React
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Hooks nativos (`useState`, `useEffect`, `useCallback`):** Gerenciamento de estados locais (filtros, busca, modais e formulários), sincronização de efeitos colaterais e memorização de callbacks para evitar recriações desnecessárias.
+- **Custom Hook (`useTransactions`):** Extração da regra de negócio, sanitização de valores e operações de leitura/escrita de transações para um hook reutilizável, mantendo a camada de UI mais limpa.
+- **Context API (`AuthContext`, `ThemeContext`):** Compartilhamento de estado global (autenticação/sessão e tema da aplicação) entre rotas e componentes sem *prop drilling* excessivo.
+- **Componentização e Reuso:** Separação clara entre layout (`AppLayout`), componentes de UI (`Card`, `Button`), blocos do dashboard (`MetricsGrid`, `RevenueChart`, `RecentTransactions`) e páginas de rota (`Customers`, `CustomerDetails`, `Transactions`, etc.).
+- **React Router DOM:** Roteamento declarativo, rotas protegidas/condicionais por estado de autenticação e rotas dinâmicas com parâmetros (`/customers/:email`, `/customers/edit/:id`) usando `useParams` e `useNavigate`.
 
-## Expanding the ESLint configuration
+## Uso de APIs e Persistência de Dados
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Persistência local via Web Storage API (`localStorage`):** As transações são persistidas sob a chave `saas_transactions`, com leitura, gravação, reset de dados de demonstração (`INITIAL_TRANSACTIONS`) e sanitização de valores monetários (convertendo strings formatadas como `R$` ou números inválidos com segurança).
+- **API externa de avatares (DiceBear):** Geração dinâmica de avatares de clientes via URL (`https://api.dicebear.com/7.x/avataaars/svg?seed=...`) a partir do nome do cliente.
+- **Preparação para API HTTP / Backend:** A camada de acesso a dados foi isolada em hooks e contextos, facilitando a substituição ou complementação do `localStorage` por requisições assíncronas (`fetch` ou `axios`) para endpoints REST/GraphQL de clientes, cobranças e webhooks de pagamento no futuro.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Stack Utilizada
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **React** + **TypeScript**
+- **React Router DOM**
+- **Tailwind CSS**
+- **Lucide React**
+- **Web Storage API (`localStorage`)** & **DiceBear API**
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Como Executar Localmente
 
-```
+```bash
+# Clone o repositório
+git clone [https://github.com/felipecostta94/dashboard-gestao.git](https://github.com/felipecostta94/dashboard-gestao.git)
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+# Acesse a pasta do projeto
+cd dashboard-gestao
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+# Instale as dependências
+npm install
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+# Inicie o servidor de desenvolvimento
+npm run dev
